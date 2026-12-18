@@ -13,6 +13,7 @@ from esphome.components import (
     button,
     ethernet,
     network_settings,
+    ota,
     select,
     switch,
     text,
@@ -261,7 +262,8 @@ async def to_code(config: ConfigType) -> None:
     ]
     var = cg.new_Pvariable(config[CONF_ID], *dependencies)
     await cg.register_component(var, config)
-    cg.add_define("USE_OTA_STATE_LISTENER")
+    # Reserves one OTAGlobalCallback listener slot (required from ESPHome 2026.12)
+    ota.request_ota_state_listeners()
     if any(k in config for k in (CONF_ZIGBEE, CONF_CC2652, CONF_SERIAL_RADIO)):
         cg.add_define("USE_TUBESZB_ZIGBEE")
     if CONF_CC2652 in config:
